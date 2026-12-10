@@ -421,6 +421,9 @@
                     <button onclick="generateAllStudentsDescriptions()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Deskripsi Acak Semua
                     </button>
+                    <button onclick="toggleModal('bulk-ekskul-modal', true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-medal"></i> Atur Ekskul Massal
+                    </button>
                     <button onclick="exportLegerExcel()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-file-excel"></i> Unduh Leger Excel (.xlsx)
                     </button>
@@ -481,75 +484,117 @@
     </main>
 
     <!-- =================================================================== -->
-    <!-- MODAL 1: PASTE CEPAT DARI EXCEL                                     -->
+    <!-- MODAL 1: DETAIL SISWA (DESKRIPSI MAPEL, EKSKUL, CATATAN)            -->
+    <!-- =================================================================== -->
+    <div id="student-detail-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+                <div>
+                    <h3 id="modal-stu-title" class="text-base sm:text-lg font-bold text-slate-800">Detail Rapor Siswa</h3>
+                    <p id="modal-stu-subtitle" class="text-xs text-slate-500 mt-0.5">-</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="regenerateCurrentModalDescriptions()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                        <i class="fa-solid fa-shuffle mr-1"></i> Acak Ulang Semua TP
+                    </button>
+                    <button type="button" onclick="toggleModal('student-detail-modal', false)" class="text-slate-400 hover:text-slate-600 p-1.5">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="modal-detail-body" class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- Rendered by JS -->
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="toggleModal('student-detail-modal', false); renderGradesTable(); renderRaporPreview();" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
+                    <i class="fa-solid fa-check mr-1"></i> Selesai & Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 2: PASTE CEPAT DARI EXCEL                                     -->
     <!-- =================================================================== -->
     <div id="import-excel-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-slate-200">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                    <i class="fa-solid fa-file-excel text-emerald-600"></i> Impor Cepat Data Siswa dari Excel
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i> Paste Cepat Data Siswa dari Excel
                 </h3>
-                <button onclick="toggleModal('import-excel-modal', false)" class="text-slate-400 hover:text-slate-600 p-1">
+                <button type="button" onclick="toggleModal('import-excel-modal', false)" class="text-slate-400 hover:text-slate-600 p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-800 mb-4 space-y-1">
-                <p class="font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> Petunjuk Copy-Paste dari Excel / Google Sheets:</p>
-                <p>1. Blok kolom di Excel Anda dengan urutan: <strong>Nama Lengkap | NIS | NISN | L/P | Tempat, Tanggal Lahir | Nama Ortu (Opsional)</strong></p>
-                <p>2. Salin (Ctrl+C), lalu tempel (Ctrl+V) pada kotak di bawah ini.</p>
-            </div>
-            <textarea id="excel-paste-area" rows="7" class="w-full border border-slate-300 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Contoh (pisahkan dengan Tab dari Excel):&#10;Ahmad Zaini	1021	0154829101	L	Hulu Sungai Tengah, 2017-05-12	H. Abdurrahman&#10;Siti Aminah	1022	0154829102	P	Barabai, 2017-08-19	M. Yusuf"></textarea>
+            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                Salin (<strong>Ctrl+C</strong>) kolom dari Microsoft Excel dengan urutan: <br>
+                <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">Nama Lengkap | NIS | NISN | L/P | Tempat, Tanggal Lahir | Nama Orang Tua | Alamat</span>
+            </p>
+            <textarea id="excel-paste-area" rows="7" placeholder="Tempel (Ctrl+V) baris data dari Excel di sini..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
             <div class="flex justify-end gap-2 mt-4">
-                <button onclick="toggleModal('import-excel-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
-                <button onclick="processExcelPaste()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">
-                    <i class="fa-solid fa-check mr-1"></i> Tambahkan ke Daftar Siswa
+                <button type="button" onclick="toggleModal('import-excel-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button type="button" onclick="processExcelPaste()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">
+                    <i class="fa-solid fa-file-import mr-1"></i> Impor Data Siswa
                 </button>
             </div>
         </div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- MODAL 2: DETAIL RAPOR SISWA (DESKRIPSI MAPEL, EKSKUL, CATATAN)      -->
-    <!-- =================================================================== -->
-    <div id="student-detail-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex items-center justify-between">
-                <div>
-                    <h3 class="text-base sm:text-lg font-bold" id="modal-stu-title">Detail Rapor Siswa</h3>
-                    <p class="text-xs text-blue-200" id="modal-stu-subtitle">Sesuaikan deskripsi capaian kompetensi, ekstrakurikuler (Drum Band / Pramuka), dan catatan wali kelas.</p>
-                </div>
-                <button onclick="toggleModal('student-detail-modal', false)" class="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-
-            <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1" id="modal-detail-body">
-                <!-- Rendered dynamically -->
-            </div>
-
-            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
-                <button onclick="regenerateCurrentModalDescriptions()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200">
-                    <i class="fa-solid fa-shuffle mr-1"></i> Acak Ulang Semua TP Siswa Ini
-                </button>
-                <div class="flex gap-2">
-                    <button onclick="toggleModal('student-detail-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm">
-                        <i class="fa-solid fa-check mr-1"></i> Selesai & Simpan
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- MODAL 3: KONFIRMASI (PENGGANTI CONFIRM BAWAAN BROWSER)              -->
+    <!-- MODAL 3: DIALOG KONFIRMASI                                          -->
     <!-- =================================================================== -->
     <div id="custom-confirm-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
-            <h3 class="text-base font-bold text-slate-800 mb-2" id="confirm-modal-title">Konfirmasi</h3>
-            <p class="text-sm text-slate-600 mb-5" id="confirm-modal-message">Apakah Anda yakin?</p>
+            <h3 id="confirm-modal-title" class="text-base font-bold text-slate-800 mb-2">Konfirmasi</h3>
+            <p id="confirm-modal-message" class="text-xs text-slate-600 leading-relaxed mb-5">Apakah Anda yakin?</p>
             <div class="flex justify-end gap-2">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
-                <button id="confirm-modal-yes-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700">Ya, Lanjutkan</button>
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button type="button" id="confirm-modal-yes-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 4: PENGATURAN EKSKUL MASSAL UNTUK SATU KELAS                  -->
+    <!-- =================================================================== -->
+    <div id="bulk-ekskul-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-medal text-amber-500"></i> Atur Ekstrakurikuler Satu Kelas
+                </h3>
+                <button onclick="toggleModal('bulk-ekskul-modal', false)" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Terapkan pilihan ekstrakurikuler secara massal ke seluruh siswa di kelas aktif, atau kosongkan semua ekskul siswa.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Kegiatan Ekstrakurikuler</label>
+                    <select id="bulk-ekskul-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                        <option value="Pramuka">Pramuka</option>
+                        <option value="Drum Band">Drum Band</option>
+                        <option value="Baca Tulis Al-Qur'an (BTQ)">Baca Tulis Al-Qur'an (BTQ)</option>
+                        <option value="Seni Tari Daerah">Seni Tari Daerah</option>
+                        <option value="Olahraga & Atletik">Olahraga & Atletik</option>
+                        <option value="UKS / Dokter Kecil">UKS / Dokter Kecil</option>
+                        <option value="__CLEAR__">-- Kosongkan / Hapus Semua Ekskul --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Predikat Bawaan</label>
+                    <select id="bulk-ekskul-predicate" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                        <option value="Sangat Baik">Sangat Baik</option>
+                        <option value="Baik" selected>Baik</option>
+                        <option value="Cukup">Cukup</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="toggleModal('bulk-ekskul-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button onclick="applyBulkEkskul()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700">
+                    <i class="fa-solid fa-check mr-1"></i> Terapkan ke Kelas Ini
+                </button>
             </div>
         </div>
     </div>
@@ -2046,10 +2091,18 @@
             const body = document.getElementById('modal-detail-body');
             if (!stu || !body) return;
 
-            const ekskuls = Array.isArray(stu.extracurriculars) && stu.extracurriculars.length > 0
-                ? stu.extracurriculars
-                : [{ name: 'Pramuka', predicate: 'Baik', description: generateAutoEkskulDesc('Pramuka', 'Baik') }];
-            stu.extracurriculars = ekskuls;
+            if (!Array.isArray(stu.extracurriculars)) {
+                stu.extracurriculars = [];
+            }
+            const ekskuls = stu.extracurriculars;
+            const EKSKUL_OPTIONS = [
+                'Pramuka',
+                'Drum Band',
+                "Baca Tulis Al-Qur'an (BTQ)",
+                'Seni Tari Daerah',
+                'Olahraga & Atletik',
+                'UKS / Dokter Kecil'
+            ];
 
             const subjectsHtml = appData.subjects.map(sub => {
                 const g = stu.grades?.[sub.id] || { score: '', selectedTP: '', description: '' };
@@ -2066,47 +2119,59 @@
                 `;
             }).join('');
 
-            const ekskulHtml = ekskuls.map((ex, idx) => `
-                <div class="p-3.5 rounded-xl border border-slate-200 bg-amber-50/40 space-y-2.5">
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                        <div class="sm:col-span-6">
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Ekstrakurikuler</label>
-                            <input list="ekskul-presets" type="text" value="${escapeHtml(ex.name || '')}" onchange="updateStudentEkskul(${idx}, 'name', this.value)" placeholder="Pilih atau ketik (misal: Drum Band)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+            const ekskulHtml = ekskuls.length === 0
+                ? `<div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-500">
+                        Tidak ada kegiatan ekstrakurikuler (di rapor akan ditampilkan tanda <strong>-</strong>). Klik tombol <strong>+ Tambah Ekskul</strong> di atas jika ingin menambahkan.
+                   </div>`
+                : ekskuls.map((ex, idx) => {
+                    const isCustom = ex.isCustom || !EKSKUL_OPTIONS.includes(ex.name);
+                    const selectValue = isCustom ? '__CUSTOM__' : ex.name;
+                    return `
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-amber-50/40 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                                <div class="sm:col-span-6 space-y-1.5">
+                                    <label class="block text-[11px] font-semibold text-slate-600">Pilih Ekstrakurikuler</label>
+                                    <select onchange="handleEkskulSelectChange(${idx}, this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+                                        ${EKSKUL_OPTIONS.map(opt => `<option value="${escapeHtml(opt)}" ${selectValue === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+                                        <option value="__CUSTOM__" ${isCustom ? 'selected' : ''}>Lainnya (Ketik Manual...)</option>
+                                    </select>
+                                    ${isCustom ? `
+                                        <input type="text" value="${escapeHtml(ex.name || '')}" onchange="updateStudentEkskul(${idx}, 'name', this.value)" placeholder="Ketik nama ekstrakurikuler..." class="w-full px-3 py-1.5 rounded-lg border border-blue-400 text-xs bg-white font-semibold">
+                                    ` : ''}
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Predikat</label>
+                                    <select onchange="updateStudentEkskul(${idx}, 'predicate', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+                                        <option value="Sangat Baik" ${ex.predicate === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
+                                        <option value="Baik" ${ex.predicate === 'Baik' ? 'selected' : ''}>Baik</option>
+                                        <option value="Cukup" ${ex.predicate === 'Cukup' ? 'selected' : ''}>Cukup</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2 flex justify-end">
+                                    <button type="button" onclick="removeStudentEkskul(${idx})" title="Hapus Ekskul Ini" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition flex items-center gap-1">
+                                        <i class="fa-solid fa-trash"></i> Hapus
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea rows="2" onchange="updateStudentEkskul(${idx}, 'description', this.value)" placeholder="Keterangan capaian ekstrakurikuler..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">${escapeHtml(ex.description || '')}</textarea>
                         </div>
-                        <div class="sm:col-span-4">
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Predikat</label>
-                            <select onchange="updateStudentEkskul(${idx}, 'predicate', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
-                                <option value="Sangat Baik" ${ex.predicate === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
-                                <option value="Baik" ${ex.predicate === 'Baik' ? 'selected' : ''}>Baik</option>
-                                <option value="Cukup" ${ex.predicate === 'Cukup' ? 'selected' : ''}>Cukup</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-2 flex justify-end pt-4">
-                            <button type="button" onclick="removeStudentEkskul(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs text-red-600 hover:bg-red-100">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <textarea rows="2" onchange="updateStudentEkskul(${idx}, 'description', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">${escapeHtml(ex.description || '')}</textarea>
-                </div>
-            `).join('');
+                    `;
+                }).join('');
 
             body.innerHTML = `
-                <datalist id="ekskul-presets">
-                    <option value="Pramuka">
-                    <option value="Drum Band">
-                    <option value="Baca Tulis Al-Qur'an (BTQ)">
-                    <option value="Seni Tari Daerah">
-                    <option value="Olahraga & Atletik">
-                    <option value="UKS / Dokter Kecil">
-                </datalist>
-
                 <div class="space-y-3">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h4 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-medal text-amber-500 mr-1.5"></i> Kegiatan Ekstrakurikuler</h4>
-                        <button type="button" onclick="addStudentEkskul()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 transition">
-                            <i class="fa-solid fa-plus mr-1"></i> Tambah Ekskul (Drum Band / Lainnya)
-                        </button>
+                        <div class="flex items-center gap-2">
+                            ${ekskuls.length > 0 ? `
+                                <button type="button" onclick="clearAllStudentEkskuls()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Hapus Semua Ekskul
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="addStudentEkskul()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 transition">
+                                <i class="fa-solid fa-plus mr-1"></i> Tambah Ekskul
+                            </button>
+                        </div>
                     </div>
                     <div class="space-y-2.5">${ekskulHtml}</div>
                 </div>
@@ -2177,11 +2242,29 @@
             const stu = appData.students.find(s => s.id === activeDetailStudentId);
             if (!stu) return;
             if (!Array.isArray(stu.extracurriculars)) stu.extracurriculars = [];
+            const defaultName = stu.extracurriculars.some(e => e.name === 'Pramuka') ? 'Drum Band' : 'Pramuka';
             stu.extracurriculars.push({
-                name: 'Drum Band',
+                name: defaultName,
+                isCustom: false,
                 predicate: 'Baik',
-                description: generateAutoEkskulDesc('Drum Band', 'Baik')
+                description: generateAutoEkskulDesc(defaultName, 'Baik')
             });
+            saveData();
+            renderDetailModalBody();
+        }
+
+        function handleEkskulSelectChange(idx, selectedValue) {
+            const stu = appData.students.find(s => s.id === activeDetailStudentId);
+            if (!stu || !stu.extracurriculars?.[idx]) return;
+            if (selectedValue === '__CUSTOM__') {
+                stu.extracurriculars[idx].isCustom = true;
+                stu.extracurriculars[idx].name = '';
+                stu.extracurriculars[idx].description = '';
+            } else {
+                stu.extracurriculars[idx].isCustom = false;
+                stu.extracurriculars[idx].name = selectedValue;
+                stu.extracurriculars[idx].description = generateAutoEkskulDesc(selectedValue, stu.extracurriculars[idx].predicate || 'Baik');
+            }
             saveData();
             renderDetailModalBody();
         }
@@ -2192,7 +2275,9 @@
             stu.extracurriculars[idx][field] = value;
             if (field === 'name' || field === 'predicate') {
                 const item = stu.extracurriculars[idx];
-                item.description = generateAutoEkskulDesc(item.name, item.predicate);
+                if (item.name && item.name.trim()) {
+                    item.description = generateAutoEkskulDesc(item.name, item.predicate);
+                }
             }
             saveData();
             renderDetailModalBody();
@@ -2200,10 +2285,48 @@
 
         function removeStudentEkskul(idx) {
             const stu = appData.students.find(s => s.id === activeDetailStudentId);
-            if (!stu || !stu.extracurriculars) return;
+            if (!stu || !Array.isArray(stu.extracurriculars)) return;
             stu.extracurriculars.splice(idx, 1);
             saveData();
             renderDetailModalBody();
+        }
+
+        function clearAllStudentEkskuls() {
+            const stu = appData.students.find(s => s.id === activeDetailStudentId);
+            if (!stu) return;
+            stu.extracurriculars = [];
+            saveData();
+            renderDetailModalBody();
+            showToast('Semua ekstrakurikuler siswa ini dikosongkan.', 'info');
+        }
+
+        function applyBulkEkskul() {
+            const nameVal = document.getElementById('bulk-ekskul-name')?.value;
+            const predVal = document.getElementById('bulk-ekskul-predicate')?.value || 'Baik';
+            if (!nameVal) return;
+
+            appData.students.forEach(stu => {
+                if (nameVal === '__CLEAR__') {
+                    stu.extracurriculars = [];
+                } else {
+                    stu.extracurriculars = [{
+                        name: nameVal,
+                        isCustom: false,
+                        predicate: predVal,
+                        description: generateAutoEkskulDesc(nameVal, predVal)
+                    }];
+                }
+            });
+
+            saveData();
+            toggleModal('bulk-ekskul-modal', false);
+            renderRaporPreview();
+            showToast(
+                nameVal === '__CLEAR__'
+                    ? `Seluruh ekstrakurikuler di ${appData.activeClass} dikosongkan.`
+                    : `Ekskul "${nameVal}" (${predVal}) diterapkan ke seluruh siswa ${appData.activeClass}.`,
+                'success'
+            );
         }
 
         function autoFillModalTeacherNote() {
@@ -2246,9 +2369,7 @@
             const classOnly = (s.classPhase.split('/')[0] || s.classPhase).trim();
             const phaseOnly = (s.classPhase.split('/')[1] || '').trim();
             const att = stu.attendance || { sick: 0, permit: 0, alpha: 0 };
-            const ekskuls = Array.isArray(stu.extracurriculars) && stu.extracurriculars.length > 0
-                ? stu.extracurriculars
-                : [{ name: 'Pramuka', predicate: 'Baik', description: 'Aktif mengikuti kegiatan kepramukaan.' }];
+            const ekskuls = Array.isArray(stu.extracurriculars) ? stu.extracurriculars : [];
 
             const subjectRows = appData.subjects.map((sub, idx) => {
                 const g = stu.grades?.[sub.id] || {};
@@ -2266,14 +2387,23 @@
                 `;
             }).join('');
 
-            const ekskulRows = ekskuls.map((ex, idx) => `
-                <tr>
-                    <td style="text-align:center; width:32px;">${idx + 1}</td>
-                    <td style="width:180px;">${escapeHtml(ex.name || '-')}</td>
-                    <td style="text-align:center; width:100px;">${escapeHtml(ex.predicate || '-')}</td>
-                    <td>${escapeHtml(ex.description || '-')}</td>
-                </tr>
-            `).join('');
+            const ekskulRows = ekskuls.length > 0
+                ? ekskuls.map((ex, idx) => `
+                    <tr>
+                        <td style="text-align:center; width:32px;">${idx + 1}</td>
+                        <td style="width:180px;">${escapeHtml(ex.name || '-')}</td>
+                        <td style="text-align:center; width:100px;">${escapeHtml(ex.predicate || '-')}</td>
+                        <td>${escapeHtml(ex.description || '-')}</td>
+                    </tr>
+                `).join('')
+                : `
+                    <tr>
+                        <td style="text-align:center; width:32px;">1</td>
+                        <td style="width:180px; text-align:center;">-</td>
+                        <td style="text-align:center; width:100px;">-</td>
+                        <td>-</td>
+                    </tr>
+                `;
 
             return `
                 <article class="rapor-sheet">
