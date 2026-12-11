@@ -424,6 +424,16 @@
                     <button onclick="toggleModal('bulk-ekskul-modal', true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-medal"></i> Atur Ekskul Massal
                     </button>
+                    <button onclick="downloadGradesTemplateExcel()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition flex items-center gap-1.5" title="Unduh format Excel siap isi untuk kelas ini">
+                        <i class="fa-solid fa-file-arrow-down"></i> Template Nilai (.xlsx)
+                    </button>
+                    <label class="cursor-pointer px-3.5 py-2 rounded-xl text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition flex items-center gap-1.5" title="Unggah kembali file Excel nilai yang sudah diisi">
+                        <i class="fa-solid fa-file-arrow-up"></i> Unggah Nilai (.xlsx)
+                        <input type="file" id="upload-grades-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleUploadGradesExcel(event)">
+                    </label>
+                    <button onclick="openPasteGradesModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition flex items-center gap-1.5" title="Copy-paste blok nilai dari Excel">
+                        <i class="fa-solid fa-paste"></i> Paste Nilai Excel
+                    </button>
                     <button onclick="exportLegerExcel()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-file-excel"></i> Unduh Leger Excel (.xlsx)
                     </button>
@@ -482,6 +492,14 @@
         </section>
 
     </main>
+
+    <!-- Footer Identitas Aplikasi -->
+    <footer class="no-print border-t border-slate-200 bg-white/80 py-3.5 px-4 text-center text-xs text-slate-500">
+        <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
+            <i class="fa-solid fa-shield-halved text-blue-600"></i>
+            Sistem E-Rapor Digital Kurikulum Merdeka — Hak Milik <strong>Tim Digitalisasi SDN 1 Sungai Buluh</strong>
+        </span>
+    </footer>
 
     <!-- =================================================================== -->
     <!-- MODAL 1: DETAIL SISWA (DESKRIPSI MAPEL, EKSKUL, CATATAN)            -->
@@ -594,6 +612,39 @@
                 <button onclick="toggleModal('bulk-ekskul-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
                 <button onclick="applyBulkEkskul()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700">
                     <i class="fa-solid fa-check mr-1"></i> Terapkan ke Kelas Ini
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 5: PASTE NILAI MASSAL LANGSUNG DARI EXCEL                     -->
+    <!-- =================================================================== -->
+    <div id="paste-grades-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-paste text-purple-600"></i> Paste Nilai Massal dari Microsoft Excel
+                </h3>
+                <button type="button" onclick="toggleModal('paste-grades-modal', false)" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 mb-2 leading-relaxed">
+                Blok dan salin (<strong>Ctrl+C</strong>) kolom angka nilai siswa dari Excel (urut dari siswa ke-1 hingga terakhir di <strong id="paste-grades-class-name">kelas ini</strong>), lalu tempel (<strong>Ctrl+V</strong>) di kotak bawah.
+            </p>
+            <div id="paste-grades-columns-guide" class="mb-3 p-2.5 rounded-xl bg-purple-50 border border-purple-200 text-[11px] font-mono text-purple-950 overflow-x-auto whitespace-nowrap">
+                <!-- Diisi otomatis sesuai urutan kolom mapel -->
+            </div>
+            <div class="mb-3 flex items-center gap-2 text-xs text-slate-600">
+                <input type="checkbox" id="paste-grades-has-name-col" class="rounded border-slate-300 text-purple-600 focus:ring-purple-500">
+                <label for="paste-grades-has-name-col" class="cursor-pointer font-medium">Centang jika kolom paling kiri yang Anda salin ikut menyertakan <strong>Nama Siswa</strong></label>
+            </div>
+            <textarea id="paste-grades-textarea" rows="8" placeholder="Tempel (Ctrl+V) baris nilai dari Excel di sini..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-purple-500 outline-none"></textarea>
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" onclick="toggleModal('paste-grades-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button type="button" onclick="processBulkGradesPaste()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Proses & Isi Semua Nilai
                 </button>
             </div>
         </div>
@@ -2407,122 +2458,124 @@
 
             return `
                 <article class="rapor-sheet">
-                    <div style="text-align:center; margin-bottom:14px;">
-                        <div style="font-size:13pt; font-weight:bold; letter-spacing:0.4px;">LAPORAN HASIL BELAJAR (RAPOR)</div>
-                        <div style="font-size:11.5pt; font-weight:bold;">${escapeHtml(s.schoolName.toUpperCase())}</div>
-                    </div>
-
-                    <table class="rapor-meta-table">
-                        <tr>
-                            <td style="width:18%;">Nama Peserta Didik</td>
-                            <td style="width:2%;">:</td>
-                            <td style="width:36%; font-weight:bold;">${escapeHtml(stu.name)}</td>
-                            <td style="width:18%;">Kelas / Fase</td>
-                            <td style="width:2%;">:</td>
-                            <td style="width:24%;">${escapeHtml(classOnly)} ${phaseOnly ? '/ ' + escapeHtml(phaseOnly) : ''}</td>
-                        </tr>
-                        <tr>
-                            <td>NIS / NISN</td>
-                            <td>:</td>
-                            <td>${escapeHtml(stu.nis || '-')} / ${escapeHtml(stu.nisn || '-')}</td>
-                            <td>Semester</td>
-                            <td>:</td>
-                            <td>${escapeHtml(s.semester)}</td>
-                        </tr>
-                        <tr>
-                            <td>Tempat, Tgl Lahir</td>
-                            <td>:</td>
-                            <td>${escapeHtml(stu.birthInfo || '-')}</td>
-                            <td>Tahun Pelajaran</td>
-                            <td>:</td>
-                            <td>${escapeHtml(s.academicYear)}</td>
-                        </tr>
-                        <tr>
-                            <td>Nama Sekolah</td>
-                            <td>:</td>
-                            <td>${escapeHtml(s.schoolName)}</td>
-                            <td>Alamat Sekolah</td>
-                            <td>:</td>
-                            <td>${escapeHtml(s.schoolAddress)}</td>
-                        </tr>
-                    </table>
-
-                    <table class="rapor-table">
-                        <thead>
-                            <tr>
-                                <th style="width:32px;">No</th>
-                                <th style="width:230px;">Mata Pelajaran</th>
-                                <th style="width:68px;">Nilai Akhir</th>
-                                <th>Capaian Kompetensi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${subjectRows}
-                        </tbody>
-                    </table>
-
-                    <div style="font-weight:bold; font-size:10.5pt; margin-top:8px;">Ekstrakurikuler</div>
-                    <table class="rapor-table">
-                        <thead>
-                            <tr>
-                                <th style="width:32px;">No</th>
-                                <th style="width:180px;">Kegiatan Ekstrakurikuler</th>
-                                <th style="width:100px;">Predikat</th>
-                                <th>Keterangan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${ekskulRows}
-                        </tbody>
-                    </table>
-
-                    <div style="display:flex; gap:14px; margin-top:8px; align-items:stretch;">
-                        <div style="width:36%;">
-                            <div style="font-weight:bold; font-size:10.5pt; margin-bottom:4px;">Ketidakhadiran</div>
-                            <table class="rapor-table" style="margin-top:0;">
-                                <tr>
-                                    <td>Sakit</td>
-                                    <td style="text-align:center; width:75px;">${att.sick || 0} hari</td>
-                                </tr>
-                                <tr>
-                                    <td>Izin</td>
-                                    <td style="text-align:center;">${att.permit || 0} hari</td>
-                                </tr>
-                                <tr>
-                                    <td>Tanpa Keterangan</td>
-                                    <td style="text-align:center;">${att.alpha || 0} hari</td>
-                                </tr>
-                            </table>
+                    <div>
+                        <div style="text-align:center; margin-bottom:14px;">
+                            <div style="font-size:13pt; font-weight:bold; letter-spacing:0.4px;">LAPORAN HASIL BELAJAR (RAPOR)</div>
+                            <div style="font-size:11.5pt; font-weight:bold;">${escapeHtml(s.schoolName.toUpperCase())}</div>
                         </div>
-                        <div style="width:64%;">
-                            <div style="font-weight:bold; font-size:10.5pt; margin-bottom:4px;">Catatan Wali Kelas</div>
-                            <div style="border:1px solid #000; padding:7px 9px; min-height:76px; font-size:10.5pt;">
-                                ${escapeHtml(stu.teacherNote || generateAutoTeacherNote(stu))}
+
+                        <table class="rapor-meta-table">
+                            <tr>
+                                <td style="width:18%;">Nama Peserta Didik</td>
+                                <td style="width:2%;">:</td>
+                                <td style="width:36%; font-weight:bold;">${escapeHtml(stu.name)}</td>
+                                <td style="width:18%;">Kelas / Fase</td>
+                                <td style="width:2%;">:</td>
+                                <td style="width:24%;">${escapeHtml(classOnly)} ${phaseOnly ? '/ ' + escapeHtml(phaseOnly) : ''}</td>
+                            </tr>
+                            <tr>
+                                <td>NIS / NISN</td>
+                                <td>:</td>
+                                <td>${escapeHtml(stu.nis || '-')} / ${escapeHtml(stu.nisn || '-')}</td>
+                                <td>Semester</td>
+                                <td>:</td>
+                                <td>${escapeHtml(s.semester)}</td>
+                            </tr>
+                            <tr>
+                                <td>Tempat, Tgl Lahir</td>
+                                <td>:</td>
+                                <td>${escapeHtml(stu.birthInfo || '-')}</td>
+                                <td>Tahun Pelajaran</td>
+                                <td>:</td>
+                                <td>${escapeHtml(s.academicYear)}</td>
+                            </tr>
+                            <tr>
+                                <td>Nama Sekolah</td>
+                                <td>:</td>
+                                <td>${escapeHtml(s.schoolName)}</td>
+                                <td>Alamat Sekolah</td>
+                                <td>:</td>
+                                <td>${escapeHtml(s.schoolAddress)}</td>
+                            </tr>
+                        </table>
+
+                        <table class="rapor-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:32px;">No</th>
+                                    <th style="width:230px;">Mata Pelajaran</th>
+                                    <th style="width:68px;">Nilai Akhir</th>
+                                    <th>Capaian Kompetensi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${subjectRows}
+                            </tbody>
+                        </table>
+
+                        <div style="font-weight:bold; font-size:10.5pt; margin-top:8px;">Ekstrakurikuler</div>
+                        <table class="rapor-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:32px;">No</th>
+                                    <th style="width:180px;">Kegiatan Ekstrakurikuler</th>
+                                    <th style="width:100px;">Predikat</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${ekskulRows}
+                            </tbody>
+                        </table>
+
+                        <div style="display:flex; gap:14px; margin-top:8px; align-items:stretch;">
+                            <div style="width:36%;">
+                                <div style="font-weight:bold; font-size:10.5pt; margin-bottom:4px;">Ketidakhadiran</div>
+                                <table class="rapor-table" style="margin-top:0;">
+                                    <tr>
+                                        <td>Sakit</td>
+                                        <td style="text-align:center; width:75px;">${att.sick || 0} hari</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Izin</td>
+                                        <td style="text-align:center;">${att.permit || 0} hari</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tanpa Keterangan</td>
+                                        <td style="text-align:center;">${att.alpha || 0} hari</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div style="width:64%;">
+                                <div style="font-weight:bold; font-size:10.5pt; margin-bottom:4px;">Catatan Wali Kelas</div>
+                                <div style="border:1px solid #000; padding:7px 9px; min-height:76px; font-size:10.5pt;">
+                                    ${escapeHtml(stu.teacherNote || generateAutoTeacherNote(stu))}
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <table style="width:100%; margin-top:22px; font-size:10.5pt; border-collapse:collapse;">
-                        <tr>
-                            <td style="width:33%; text-align:center; vertical-align:top;">
-                                Mengetahui,<br>Orang Tua / Wali
-                                <div style="height:56px;"></div>
-                                ( ........................................ )
-                            </td>
-                            <td style="width:34%; text-align:center; vertical-align:top;">
-                                Mengetahui,<br>Kepala Sekolah
-                                <div style="height:56px;"></div>
-                                <strong><u>${escapeHtml(s.principalName)}</u></strong><br>
-                                NIP. ${escapeHtml(s.principalNip || '-')}
-                            </td>
-                            <td style="width:33%; text-align:center; vertical-align:top;">
-                                ${escapeHtml(s.reportDate)}<br>Wali Kelas
-                                <div style="height:56px;"></div>
-                                <strong><u>${escapeHtml(s.teacherName || '........................................')}</u></strong><br>
-                                NIP. ${escapeHtml(s.teacherNip || '-')}
-                            </td>
-                        </tr>
-                    </table>
+                        <table style="width:100%; margin-top:22px; font-size:10.5pt; border-collapse:collapse;">
+                            <tr>
+                                <td style="width:33%; text-align:center; vertical-align:top;">
+                                    Mengetahui,<br>Orang Tua / Wali
+                                    <div style="height:56px;"></div>
+                                    ( ........................................ )
+                                </td>
+                                <td style="width:34%; text-align:center; vertical-align:top;">
+                                    Mengetahui,<br>Kepala Sekolah
+                                    <div style="height:56px;"></div>
+                                    <strong><u>${escapeHtml(s.principalName)}</u></strong><br>
+                                    NIP. ${escapeHtml(s.principalNip || '-')}
+                                </td>
+                                <td style="width:33%; text-align:center; vertical-align:top;">
+                                    ${escapeHtml(s.reportDate)}<br>Wali Kelas
+                                    <div style="height:56px;"></div>
+                                    <strong><u>${escapeHtml(s.teacherName || '........................................')}</u></strong><br>
+                                    NIP. ${escapeHtml(s.teacherNip || '-')}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
                 </article>
             `;
         }
@@ -2559,6 +2612,284 @@
         // =========================================================================
         // 9. EKSPOR LEGER EXCEL (.XLSX) DENGAN RATA-RATA & PERINGKAT, BACKUP JSON
         // =========================================================================
+        function downloadGradesTemplateExcel() {
+            if (appData.students.length === 0) {
+                showToast('Belum ada data siswa di kelas ini.', 'error');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel sedang dimuat, silakan coba beberapa detik lagi.', 'error');
+                return;
+            }
+
+            const s = appData.settings;
+            const headerRow = [
+                'No',
+                'NISN',
+                'Nama Siswa',
+                ...appData.subjects.map(sub => sub.short),
+                'Sakit',
+                'Izin',
+                'Alpha',
+                'Catatan Wali Kelas'
+            ];
+
+            const dataRows = appData.students.map((stu, idx) => {
+                const att = stu.attendance || { sick: 0, permit: 0, alpha: 0 };
+                const scores = appData.subjects.map(sub => {
+                    const val = stu.grades?.[sub.id]?.score;
+                    return val !== '' && val !== undefined ? Number(val) : '';
+                });
+                return [
+                    idx + 1,
+                    stu.nisn || '',
+                    stu.name,
+                    ...scores,
+                    att.sick || 0,
+                    att.permit || 0,
+                    att.alpha || 0,
+                    stu.teacherNote || ''
+                ];
+            });
+
+            const sheetRows = [
+                [`TEMPLATE INPUT NILAI RAPOR — ${s.schoolName.toUpperCase()}`],
+                [`Kelas / Fase: ${s.classPhase} | Semester: ${s.semester} | Tahun Pelajaran: ${s.academicYear}`],
+                [`Petunjuk: Isi nilai angka 0-100 pada kolom mata pelajaran (jangan ubah kolom No, NISN, dan Nama Siswa), lalu simpan & unggah kembali ke aplikasi.`],
+                [],
+                headerRow,
+                ...dataRows
+            ];
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+            ws['!cols'] = [
+                { wch: 5 },
+                { wch: 14 },
+                { wch: 28 },
+                ...appData.subjects.map(() => ({ wch: 11 })),
+                { wch: 7 },
+                { wch: 7 },
+                { wch: 7 },
+                { wch: 36 }
+            ];
+
+            const safeSheetName = (s.classPhase.split('/')[0] || 'Template_Nilai').trim().slice(0, 31);
+            XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+
+            const fileName = `Template_Input_Nilai_${s.classPhase.replace(/[^a-zA-Z0-9]/g, '_')}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showToast(`Template Excel "${fileName}" berhasil diunduh! Silakan isi di Excel lalu unggah kembali.`, 'success');
+        }
+
+        function handleUploadGradesExcel(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum siap.', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+                    // Cari baris header yang memuat 'Nama Siswa'
+                    let headerIdx = rows.findIndex(r =>
+                        Array.isArray(r) && r.some(cell => String(cell).trim().toLowerCase() === 'nama siswa')
+                    );
+                    if (headerIdx === -1) {
+                        headerIdx = rows.findIndex(r =>
+                            Array.isArray(r) && r.some(cell => String(cell).trim().toLowerCase().includes('nama'))
+                        );
+                    }
+                    if (headerIdx === -1) {
+                        showToast('Format kolom tidak dikenali. Gunakan file dari tombol "Template Nilai (.xlsx)".', 'error');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    const headers = rows[headerIdx].map(h => String(h).trim());
+                    const nisnCol = headers.findIndex(h => h.toLowerCase() === 'nisn');
+                    const nameCol = headers.findIndex(h => h.toLowerCase().includes('nama'));
+                    const sickCol = headers.findIndex(h => h.toLowerCase() === 'sakit');
+                    const permitCol = headers.findIndex(h => h.toLowerCase() === 'izin');
+                    const alphaCol = headers.findIndex(h => h.toLowerCase() === 'alpha');
+                    const noteCol = headers.findIndex(h => h.toLowerCase().includes('catatan'));
+
+                    // Cocokkan kolom setiap mata pelajaran berdasarkan singkatan atau nama mapel
+                    const subjectColMap = appData.subjects.map(sub => {
+                        const colIndex = headers.findIndex(h =>
+                            h.toLowerCase() === sub.short.toLowerCase() ||
+                            h.toLowerCase() === sub.name.toLowerCase()
+                        );
+                        return { sub, colIndex };
+                    });
+
+                    const kktp = appData.settings.kktp || 70;
+                    let updatedStudents = 0;
+
+                    for (let r = headerIdx + 1; r < rows.length; r++) {
+                        const row = rows[r];
+                        if (!row || row.length === 0) continue;
+
+                        const rowNisn = nisnCol >= 0 ? String(row[nisnCol] || '').trim() : '';
+                        const rowName = nameCol >= 0 ? String(row[nameCol] || '').trim() : '';
+                        if (!rowNisn && !rowName) continue;
+
+                        let stu = null;
+                        if (rowNisn) {
+                            stu = appData.students.find(s => String(s.nisn || '').trim() === rowNisn);
+                        }
+                        if (!stu && rowName) {
+                            stu = appData.students.find(s => s.name.trim().toLowerCase() === rowName.toLowerCase());
+                        }
+                        if (!stu) continue;
+
+                        if (!stu.grades) stu.grades = {};
+                        subjectColMap.forEach(({ sub, colIndex }) => {
+                            if (colIndex === -1) return;
+                            const cellVal = row[colIndex];
+                            if (cellVal === '' || cellVal === null || cellVal === undefined) return;
+                            const num = parseFloat(String(cellVal).replace(',', '.'));
+                            if (!isNaN(num)) {
+                                const clamped = Math.max(0, Math.min(100, num));
+                                const existing = stu.grades[sub.id] || {};
+                                const selectedTP = existing.selectedTP || pickRandomTPForSubject(sub);
+                                stu.grades[sub.id] = {
+                                    score: clamped,
+                                    selectedTP,
+                                    description: buildAchievementDescription(clamped, selectedTP, kktp)
+                                };
+                            }
+                        });
+
+                        if (!stu.attendance) stu.attendance = { sick: 0, permit: 0, alpha: 0 };
+                        if (sickCol >= 0 && row[sickCol] !== '') stu.attendance.sick = Math.max(0, parseInt(row[sickCol]) || 0);
+                        if (permitCol >= 0 && row[permitCol] !== '') stu.attendance.permit = Math.max(0, parseInt(row[permitCol]) || 0);
+                        if (alphaCol >= 0 && row[alphaCol] !== '') stu.attendance.alpha = Math.max(0, parseInt(row[alphaCol]) || 0);
+
+                        if (noteCol >= 0 && String(row[noteCol] || '').trim() !== '') {
+                            stu.teacherNote = String(row[noteCol]).trim();
+                        } else if (!stu.teacherNote || !stu.teacherNote.trim()) {
+                            stu.teacherNote = generateAutoTeacherNote(stu);
+                        }
+
+                        updatedStudents++;
+                    }
+
+                    saveData();
+                    renderGradesTable();
+                    renderRaporPreview();
+                    showToast(`Berhasil memproses nilai Excel untuk ${updatedStudents} siswa beserta deskripsi TP acaknya!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file Excel. Pastikan format file .xlsx benar.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function openPasteGradesModal() {
+            const classLabel = document.getElementById('paste-grades-class-name');
+            if (classLabel) classLabel.textContent = appData.activeClass;
+
+            const guide = document.getElementById('paste-grades-columns-guide');
+            if (guide) {
+                const cols = appData.subjects.map(sub => sub.short).join(' | ');
+                guide.innerHTML = `<strong>Urutan Kolom Mapel:</strong> ${escapeHtml(cols)} <span class="text-slate-500">(+ opsional: S | I | A | Catatan)</span>`;
+            }
+
+            const textarea = document.getElementById('paste-grades-textarea');
+            if (textarea) textarea.value = '';
+            toggleModal('paste-grades-modal', true);
+        }
+
+        function processBulkGradesPaste() {
+            const raw = document.getElementById('paste-grades-textarea')?.value || '';
+            const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+            if (lines.length === 0) {
+                showToast('Kotak tempel nilai masih kosong.', 'error');
+                return;
+            }
+
+            const hasNameCol = document.getElementById('paste-grades-has-name-col')?.checked;
+            const kktp = appData.settings.kktp || 70;
+            let processedCount = 0;
+
+            lines.forEach((line, rowIdx) => {
+                const cells = line.split('\t').map(c => c.trim());
+                // Lewati baris header jika ikut ter-copy
+                if (rowIdx === 0 && cells.some(c => c.toLowerCase() === 'pabp' || c.toLowerCase() === 'nama' || c.toLowerCase() === 'nama siswa')) {
+                    return;
+                }
+
+                let stu = null;
+                let startCol = 0;
+
+                if (hasNameCol) {
+                    const nameCell = (cells[0] || '').toLowerCase();
+                    stu = appData.students.find(s => s.name.toLowerCase() === nameCell) || appData.students[processedCount];
+                    startCol = 1;
+                } else {
+                    stu = appData.students[processedCount];
+                    startCol = 0;
+                }
+
+                if (!stu) return;
+                if (!stu.grades) stu.grades = {};
+
+                appData.subjects.forEach((sub, sIdx) => {
+                    const rawCell = cells[startCol + sIdx];
+                    if (rawCell === undefined || rawCell === '') return;
+                    const num = parseFloat(rawCell.replace(',', '.'));
+                    if (!isNaN(num)) {
+                        const clamped = Math.max(0, Math.min(100, num));
+                        const existing = stu.grades[sub.id] || {};
+                        const selectedTP = existing.selectedTP || pickRandomTPForSubject(sub);
+                        stu.grades[sub.id] = {
+                            score: clamped,
+                            selectedTP,
+                            description: buildAchievementDescription(clamped, selectedTP, kktp)
+                        };
+                    }
+                });
+
+                // Opsional: jika ikut menyalin kolom Sakit, Izin, Alpha, Catatan setelah mapel terakhir
+                const afterMapelIdx = startCol + appData.subjects.length;
+                if (cells[afterMapelIdx] !== undefined && cells[afterMapelIdx] !== '') {
+                    if (!stu.attendance) stu.attendance = { sick: 0, permit: 0, alpha: 0 };
+                    stu.attendance.sick = Math.max(0, parseInt(cells[afterMapelIdx]) || 0);
+                }
+                if (cells[afterMapelIdx + 1] !== undefined && cells[afterMapelIdx + 1] !== '') {
+                    if (!stu.attendance) stu.attendance = { sick: 0, permit: 0, alpha: 0 };
+                    stu.attendance.permit = Math.max(0, parseInt(cells[afterMapelIdx + 1]) || 0);
+                }
+                if (cells[afterMapelIdx + 2] !== undefined && cells[afterMapelIdx + 2] !== '') {
+                    if (!stu.attendance) stu.attendance = { sick: 0, permit: 0, alpha: 0 };
+                    stu.attendance.alpha = Math.max(0, parseInt(cells[afterMapelIdx + 2]) || 0);
+                }
+                if (cells[afterMapelIdx + 3] !== undefined && cells[afterMapelIdx + 3] !== '') {
+                    stu.teacherNote = cells[afterMapelIdx + 3];
+                } else if (!stu.teacherNote || !stu.teacherNote.trim()) {
+                    stu.teacherNote = generateAutoTeacherNote(stu);
+                }
+
+                processedCount++;
+            });
+
+            toggleModal('paste-grades-modal', false);
+            saveData();
+            renderGradesTable();
+            renderRaporPreview();
+            showToast(`Nilai untuk ${processedCount} siswa berhasil diproses otomatis!`, 'success');
+        }
+
         function exportLegerExcel() {
             if (appData.students.length === 0) {
                 showToast('Belum ada data siswa untuk diekspor.', 'error');
