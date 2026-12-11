@@ -157,6 +157,9 @@
                 <span id="save-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-1.5 rounded-xl">
                     <i class="fa-solid fa-cloud-check"></i> Tersimpan Otomatis
                 </span>
+                <button onclick="toggleModal('user-guide-modal', true)" title="Buka Panduan Alur Penggunaan Aplikasi" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-question"></i> <span>Panduan</span>
+                </button>
                 <button onclick="exportBackupJSON()" title="Simpan Cadangan Data ke Komputer" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-download"></i> <span class="hidden md:inline">Backup</span>
                 </button>
@@ -645,6 +648,175 @@
                 <button type="button" onclick="toggleModal('paste-grades-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
                 <button type="button" onclick="processBulkGradesPaste()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700">
                     <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Proses & Isi Semua Nilai
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 6: PANDUAN VISUAL BERALUR PENGGUNAAN APLIKASI                  -->
+    <!-- =================================================================== -->
+    <div id="user-guide-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-map-signs"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold leading-tight">Alur Penggunaan Aplikasi E-Rapor</h3>
+                        <p class="text-[11px] text-blue-200">Panduan visual 5 langkah mudah dari pengaturan kelas hingga cetak rapor PDF</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleModal('user-guide-modal', false)" class="text-blue-200 hover:text-white p-1.5">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- Diagram Alur Visual SVG -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 overflow-x-auto">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3 text-center">Diagram Alur Kerja Wali Kelas</div>
+                    <svg viewBox="0 0 860 155" class="w-full min-w-[680px] h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Step 1 -->
+                        <rect x="10" y="18" width="146" height="118" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                        <circle cx="83" cy="44" r="14" fill="#2563eb"/>
+                        <text x="83" y="49" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold" font-family="Inter, sans-serif">1</text>
+                        <text x="83" y="75" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="bold" font-family="Inter, sans-serif">Pilih Kelas &amp; TP</text>
+                        <text x="83" y="93" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Atur Wali Kelas &amp;</text>
+                        <text x="83" y="106" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Cek Bank TP Mapel</text>
+                        <rect x="43" y="115" width="80" height="14" rx="7" fill="#dbeafe"/>
+                        <text x="83" y="125" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="bold" font-family="Inter, sans-serif">Tab 1</text>
+
+                        <!-- Arrow 1->2 -->
+                        <line x1="158" y1="77" x2="180" y2="77" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#flow-arrow)"/>
+
+                        <!-- Step 2 -->
+                        <rect x="184" y="18" width="146" height="118" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="257" cy="44" r="14" fill="#16a34a"/>
+                        <text x="257" y="49" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold" font-family="Inter, sans-serif">2</text>
+                        <text x="257" y="75" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="bold" font-family="Inter, sans-serif">Cek Data Siswa</text>
+                        <text x="257" y="93" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Periksa Nama, NISN,</text>
+                        <text x="257" y="106" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">&amp; Tgl Lahir Siswa</text>
+                        <rect x="217" y="115" width="80" height="14" rx="7" fill="#dcfce7"/>
+                        <text x="257" y="125" text-anchor="middle" fill="#15803d" font-size="8.5" font-weight="bold" font-family="Inter, sans-serif">Tab 2</text>
+
+                        <!-- Arrow 2->3 -->
+                        <line x1="332" y1="77" x2="354" y2="77" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#flow-arrow)"/>
+
+                        <!-- Step 3 -->
+                        <rect x="358" y="18" width="146" height="118" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+                        <circle cx="431" cy="44" r="14" fill="#4f46e5"/>
+                        <text x="431" y="49" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold" font-family="Inter, sans-serif">3</text>
+                        <text x="431" y="75" text-anchor="middle" fill="#312e81" font-size="11.5" font-weight="bold" font-family="Inter, sans-serif">Input Nilai &amp; S/I/A</text>
+                        <text x="431" y="93" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Ketik / Upload Excel /</text>
+                        <text x="431" y="106" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Paste Nilai &amp; Ekskul</text>
+                        <rect x="391" y="115" width="80" height="14" rx="7" fill="#e0e7ff"/>
+                        <text x="431" y="125" text-anchor="middle" fill="#4338ca" font-size="8.5" font-weight="bold" font-family="Inter, sans-serif">Tab 3</text>
+
+                        <!-- Arrow 3->4 -->
+                        <line x1="506" y1="77" x2="528" y2="77" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#flow-arrow)"/>
+
+                        <!-- Step 4 -->
+                        <rect x="532" y="18" width="146" height="118" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+                        <circle cx="605" cy="44" r="14" fill="#d97706"/>
+                        <text x="605" y="49" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold" font-family="Inter, sans-serif">4</text>
+                        <text x="605" y="75" text-anchor="middle" fill="#78350f" font-size="11.5" font-weight="bold" font-family="Inter, sans-serif">Pratinjau &amp; Cetak</text>
+                        <text x="605" y="93" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Cek Tampilan A4 &amp;</text>
+                        <text x="605" y="106" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Cetak / Simpan PDF</text>
+                        <rect x="565" y="115" width="80" height="14" rx="7" fill="#fef3c7"/>
+                        <text x="605" y="125" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="bold" font-family="Inter, sans-serif">Tab 4</text>
+
+                        <!-- Arrow 4->5 -->
+                        <line x1="680" y1="77" x2="702" y2="77" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#flow-arrow)"/>
+
+                        <!-- Step 5 -->
+                        <rect x="706" y="18" width="144" height="118" rx="14" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+                        <circle cx="778" cy="44" r="14" fill="#db2777"/>
+                        <text x="778" y="49" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold" font-family="Inter, sans-serif">5</text>
+                        <text x="778" y="75" text-anchor="middle" fill="#831843" font-size="11.5" font-weight="bold" font-family="Inter, sans-serif">Backup Data</text>
+                        <text x="778" y="93" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Unduh Leger Excel &amp;</text>
+                        <text x="778" y="106" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Inter, sans-serif">Simpan File Backup</text>
+                        <rect x="738" y="115" width="80" height="14" rx="7" fill="#fce7f3"/>
+                        <text x="778" y="125" text-anchor="middle" fill="#be185d" font-size="8.5" font-weight="bold" font-family="Inter, sans-serif">Pojok Atas</text>
+                    </svg>
+                </div>
+
+                <!-- Rincian Praktis Per Langkah -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-1.5">
+                        <div class="font-bold text-blue-900 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] flex items-center justify-center">1</span>
+                            Pilih Kelas &amp; Atur Identitas (Tab 1)
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">
+                            Pilih rombel kelas Anda di menu paling atas. Isi <strong>Nama &amp; NIP Wali Kelas</strong> serta tanggal rapor. Pada tabel <strong>Bank TP</strong>, 1 baris = 1 butir TP yang akan dipilih acak oleh sistem saat nilai dimasukkan.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-1.5">
+                        <div class="font-bold text-emerald-900 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center">2</span>
+                            Periksa Biodata Siswa (Tab 2)
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">
+                            Daftar siswa sudah terisi otomatis per kelas. Bapak/Ibu dapat langsung mengedit ejaan nama, NIS/NISN, atau Tempat Tanggal Lahir di tabel jika ada yang perlu disesuaikan.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-1.5 md:col-span-2">
+                        <div class="font-bold text-indigo-900 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] flex items-center justify-center">3</span>
+                            3 Cara Cepat Mengisi Nilai (Tab 3)
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                            <div class="bg-white p-2.5 rounded-lg border border-indigo-100">
+                                <div class="font-bold text-slate-800 mb-0.5"><i class="fa-solid fa-keyboard text-indigo-600 mr-1"></i> Ketik Langsung</div>
+                                <p class="text-[11px] text-slate-600">Ketik nilai 0–100 di tabel; deskripsi capaian kompetensi langsung terisi otomatis.</p>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-indigo-100">
+                                <div class="font-bold text-slate-800 mb-0.5"><i class="fa-solid fa-file-excel text-teal-600 mr-1"></i> Template Excel</div>
+                                <p class="text-[11px] text-slate-600">Klik <strong>Template Nilai (.xlsx)</strong>, isi di Excel, lalu klik <strong>Unggah Nilai (.xlsx)</strong>.</p>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-indigo-100">
+                                <div class="font-bold text-slate-800 mb-0.5"><i class="fa-solid fa-paste text-purple-600 mr-1"></i> Copy-Paste Excel</div>
+                                <p class="text-[11px] text-slate-600">Blok nilai di file Excel Anda, lalu tempel lewat tombol <strong>Paste Nilai Excel</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-1.5">
+                        <div class="font-bold text-amber-900 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-amber-600 text-white text-[11px] flex items-center justify-center">4</span>
+                            Cetak Rapor A4 / PDF (Tab 4)
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">
+                            Klik <strong>Cetak Siswa Ini</strong> atau <strong>Cetak Semua Kelas</strong>. Di jendela Print browser, pilih ukuran kertas <strong>A4</strong> dan <strong>hilangkan centang Headers &amp; Footers</strong> agar hasil cetak bersih.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-pink-200 bg-pink-50/40 space-y-1.5">
+                        <div class="font-bold text-pink-900 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-pink-600 text-white text-[11px] flex items-center justify-center">5</span>
+                            Unduh Leger &amp; Backup Data
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">
+                            Gunakan <strong>Unduh Leger Excel (.xlsx)</strong> di Tab 3 untuk melihat rata-rata &amp; peringkat kelas, lalu klik tombol <strong>Backup</strong> di pojok kanan atas untuk menyimpan cadangan data.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Tips: Klik tombol <strong>Detail</strong> di ujung kanan baris siswa pada Tab 3 untuk mengatur ekskul atau mengacak ulang TP.</span>
+                <button type="button" onclick="toggleModal('user-guide-modal', false)" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
+                    Mengerti, Mulai Bekerja
                 </button>
             </div>
         </div>
